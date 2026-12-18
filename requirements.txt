@@ -6,9 +6,12 @@ colorama==0.4.6
 cucumber-expressions==20.2.0
 cucumber-tag-expressions==11.2.0
 Django==6.1.4
+gunicorn==23.0.0
 parse==1.22.4
 parse_type==0.6.6
+psycopg[binary]==3.2.10
 six==1.17.0
 soupsieve==4.1.5
 sqlparse==0.6.1
 typing_extensions==4.16.0
+whitenoise==6.11.0

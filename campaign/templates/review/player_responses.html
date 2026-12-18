@@ -3,9 +3,8 @@
 {% block content %}
 <div class="page-header">
   <div>
-    <p class="eyebrow"><a class="back-link" href="{% url 'master_dashboard' %}">&larr; Back to all players</a></p>
+    <p class="page-nav"><a class="back-link" href="{% url 'master_dashboard' %}">&larr; Back to all players</a></p>
     <h1>{{ player.username }}'s Responses</h1>
-    <p class="muted">Accept or reject each response. Accepting awards the question's point value. Editing by the player removes acceptance and rescinds points.</p>
   </div>
   <div class="score-card">
     <div class="score-label">Player score</div>

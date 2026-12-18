@@ -54,7 +54,7 @@ class RegistrationTests(TestCase):
     def test_register_page_loads(self):
         res = self.client.get(reverse("register"))
         self.assertEqual(res.status_code, 200)
-        self.assertContains(res, "Create your account")
+        self.assertContains(res, "Create account")
 
     def test_register_creates_player_and_logs_in(self):
         res = self.client.post(

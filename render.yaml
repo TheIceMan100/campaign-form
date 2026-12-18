@@ -1,0 +1,27 @@
+databases:
+  - name: campaign-db
+    databaseName: campaign
+    user: campaign
+
+services:
+  - type: web
+    name: campaign-form
+    runtime: python
+    rootDir: campaign
+    plan: free
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn campaign.wsgi:application --bind 0.0.0.0:$PORT"
+    healthCheckPath: /login/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.2
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: WEB_CONCURRENCY
+        value: 4
+      - key: DATABASE_URL
+        fromDatabase:
+          name: campaign-db
+          property: connectionString
