@@ -7,10 +7,9 @@ services:
   - type: web
     name: campaign-form
     runtime: python
-    rootDir: campaign
     plan: free
-    buildCommand: "./build.sh"
-    startCommand: "gunicorn campaign.wsgi:application --bind 0.0.0.0:$PORT"
+    buildCommand: "./campaign/build.sh"
+    startCommand: "gunicorn --chdir campaign campaign.wsgi:application --bind 0.0.0.0:$PORT"
     healthCheckPath: /login/
     envVars:
       - key: PYTHON_VERSION

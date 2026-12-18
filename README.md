@@ -9,8 +9,9 @@ database and a Python web service. Click **New + → Blueprint** in Render and
 select this repository. Render will install the dependencies, run migrations,
 collect static files, and start the app with Gunicorn.
 
-The web service runs from the `campaign/` directory, where `manage.py` and
-`build.sh` live.
+The web service runs from the repository root. The build script installs the
+root-level requirements, then runs Django commands from `campaign/`; Gunicorn
+also changes into `campaign/` to load the WSGI application.
 
 ### Environment variables
 
@@ -22,10 +23,10 @@ The blueprint sets these variables automatically:
 - `ALLOWED_HOSTS` / `CSRF_TRUSTED_ORIGINS` — derived from Render's hostname;
   override them only if you use a custom domain.
 
-For a manual Web Service, set the root directory to `campaign` and use:
+For a manual Web Service, leave the root directory blank and use:
 
-- Build: `./build.sh`
-- Start: `gunicorn campaign.wsgi:application --bind 0.0.0.0:$PORT`
+- Build: `./campaign/build.sh`
+- Start: `gunicorn --chdir campaign campaign.wsgi:application --bind 0.0.0.0:$PORT`
 
 ## Local development
 
