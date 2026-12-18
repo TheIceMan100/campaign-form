@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Register · Campaign{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <h1>Create your account</h1>
+  <p class="muted">Register as a Player to answer the campaign questionnaire. Master access is granted by the administrator.</p>
+
+  {% if form.non_field_errors %}
+    <div class="message message-error">{{ form.non_field_errors }}</div>
+  {% endif %}
+
+  <form method="post" class="stack-form">
+    {% csrf_token %}
+    <div class="field">
+      <label for="id_username">Username</label>
+      {{ form.username }}
+      {% if form.username.errors %}<div class="field-error">{{ form.username.errors }}</div>{% endif %}
+      <p class="field-help">Required. Letters, digits and @/./+/-/_ only.</p>
+    </div>
+    <div class="field">
+      <label for="id_email">Email (optional)</label>
+      {{ form.email }}
+      {% if form.email.errors %}<div class="field-error">{{ form.email.errors }}</div>{% endif %}
+    </div>
+    <div class="field">
+      <label for="id_password1">Password</label>
+      {{ form.password1 }}
+      {% if form.password1.errors %}<div class="field-error">{{ form.password1.errors }}</div>{% endif %}
+    </div>
+    <div class="field">
+      <label for="id_password2">Confirm password</label>
+      {{ form.password2 }}
+      {% if form.password2.errors %}<div class="field-error">{{ form.password2.errors }}</div>{% endif %}
+    </div>
+    <button type="submit" class="btn btn-primary btn-full">Create Player account</button>
+  </form>
+
+  <p class="auth-alt">Already have an account? <a href="{% url 'login' %}">Log in</a>.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Master Review · Campaign{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="eyebrow">Master review</p>
+    <h1>Player Responses</h1>
+    <p class="muted">Review player submissions, accept or reject answers, and track progress toward 100 points.</p>
+  </div>
+</div>
+
+<div class="panel">
+  {% if player_rows %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Player</th>
+            <th>Points</th>
+            <th>Answered</th>
+            <th>Pending</th>
+            <th>Accepted</th>
+            <th>Rejected</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in player_rows %}
+            <tr>
+              <td>
+                <div class="player-name">{{ row.player.username }}</div>
+                {% if row.player.email %}<div class="muted small">{{ row.player.email }}</div>{% endif %}
+              </td>
+              <td><strong>{{ row.player.points }}</strong> <span class="muted">/ 100</span></td>
+              <td>{{ row.total }}</td>
+              <td><span class="status-badge status-pending">{{ row.pending }}</span></td>
+              <td><span class="status-badge status-accepted">{{ row.accepted }}</span></td>
+              <td><span class="status-badge status-rejected">{{ row.rejected }}</span></td>
+              <td class="actions-cell">
+                <a class="btn btn-secondary btn-small" href="{% url 'master_player_responses' row.player.id %}">Review</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">No player accounts yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

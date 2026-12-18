@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Review {{ player.username }} · Campaign{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="eyebrow"><a class="back-link" href="{% url 'master_dashboard' %}">&larr; Back to all players</a></p>
+    <h1>{{ player.username }}'s Responses</h1>
+    <p class="muted">Accept or reject each response. Accepting awards the question's point value. Editing by the player removes acceptance and rescinds points.</p>
+  </div>
+  <div class="score-card">
+    <div class="score-label">Player score</div>
+    <div class="score-value">{{ player.points }} <span class="score-max">/ 100</span></div>
+  </div>
+</div>
+
+<div class="tabs" id="question-tabs">
+  <div class="tab-bar" role="tablist" aria-label="Question point tabs">
+    {% for tab in tabs %}
+      <button
+        type="button"
+        class="tab-btn {% if forloop.first %}active{% endif %}"
+        role="tab"
+        aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+        aria-controls="tab-panel-{{ tab.value }}"
+        id="tab-btn-{{ tab.value }}"
+        data-tab="{{ tab.value }}"
+      >
+        {{ tab.label }}
+        <span class="tab-count">{{ tab.items|length }}</span>
+      </button>
+    {% endfor %}
+  </div>
+
+  {% for tab in tabs %}
+    <section
+      class="tab-panel {% if forloop.first %}active{% endif %}"
+      role="tabpanel"
+      id="tab-panel-{{ tab.value }}"
+      aria-labelledby="tab-btn-{{ tab.value }}"
+      data-tab-panel="{{ tab.value }}"
+    >
+      <div class="tab-panel-header">
+        <h2>{{ tab.label }} Questions</h2>
+        <p class="muted">Each accepted answer awards {{ tab.value }} point{% if tab.value != 1 %}s{% endif %}.</p>
+      </div>
+
+      <div class="question-list">
+        {% for item in tab.items %}
+          {% with q=item.question resp=item.response %}
+          <article class="question-card" id="q-{{ q.id }}">
+            <div class="question-card-header">
+              <div class="question-meta">
+                <span class="q-number">#{{ q.order }}</span>
+                <span class="point-chip point-chip-{{ q.point_value }}">{{ q.point_value }} pt{% if q.point_value != 1 %}s{% endif %}</span>
+              </div>
+              <div class="question-status">
+                {% if resp %}
+                  {% if resp.status == "ACCEPTED" %}
+                    <span class="status-badge status-accepted">Accepted</span>
+                  {% elif resp.status == "REJECTED" %}
+                    <span class="status-badge status-rejected">Rejected</span>
+                  {% else %}
+                    <span class="status-badge status-pending">Pending</span>
+                  {% endif %}
+                {% else %}
+                  <span class="status-badge status-unanswered">No response</span>
+                {% endif %}
+              </div>
+            </div>
+
+            <p class="question-text">{{ q.text }}</p>
+
+            <div class="answer-review">
+              <div class="answer-review-label">Player answer</div>
+              {% if resp and resp.answer_text %}
+                <div class="answer-review-text">{{ resp.answer_text|linebreaksbr }}</div>
+              {% elif resp %}
+                <div class="answer-review-text muted"><em>(Saved, but empty.)</em></div>
+              {% else %}
+                <div class="answer-review-text muted"><em>No response submitted for this question.</em></div>
+              {% endif %}
+            </div>
+
+            <div class="review-actions">
+              {% if resp %}
+                <form method="post" action="{% url 'accept_response' resp.id %}" class="inline-form">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-accept" {% if resp.status == "ACCEPTED" %}disabled{% endif %}>
+                    {% if resp.status == "ACCEPTED" %}Accepted{% else %}Accept (+{{ q.point_value }}){% endif %}
+                  </button>
+                </form>
+                <form method="post" action="{% url 'reject_response' resp.id %}" class="inline-form">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-reject" {% if resp.status == "REJECTED" %}disabled{% endif %}>
+                    {% if resp.status == "REJECTED" %}Rejected{% else %}Reject{% endif %}
+                  </button>
+                </form>
+                <span class="muted small">Last updated: {{ resp.updated_at|date:"M j, Y, g:i a" }}</span>
+              {% else %}
+                <span class="muted small">Player has not saved a response yet.</span>
+              {% endif %}
+            </div>
+          </article>
+          {% endwith %}
+        {% endfor %}
+      </div>
+    </section>
+  {% endfor %}
+</div>
+
+<script>
+  (function () {
+    const buttons = Array.from(document.querySelectorAll('.tab-btn[data-tab]'));
+    const panels = Array.from(document.querySelectorAll('.tab-panel[data-tab-panel]'));
+    function activate(tabValue) {
+      buttons.forEach((btn) => {
+        const active = btn.dataset.tab === String(tabValue);
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      panels.forEach((panel) => {
+        panel.classList.toggle('active', panel.dataset.tabPanel === String(tabValue));
+      });
+    }
+    buttons.forEach((btn) => btn.addEventListener('click', () => activate(btn.dataset.tab)));
+  })();
+</script>
+{% endblock %}
